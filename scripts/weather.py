@@ -1,18 +1,3 @@
-"""Shared weather code. Not a lesson concept.
-
-Open-Meteo (https://open-meteo.com) is a free weather API. No account, no key,
-no card. That is why we can use it live in a classroom.
-
-Two endpoints are involved:
-
-    geocoding-api.open-meteo.com/v1/search   a place name  -> a latitude/longitude
-    api.open-meteo.com/v1/forecast           a lat/lon     -> the weather
-
-04 writes its rainfall tool out in full, so you can see what a tool actually
-does. 07 is about a different tool (one that sends an alert), so its forecast
-tool, get_forecast, lives here instead.
-"""
-
 import requests
 from langchain.tools import tool
 
@@ -38,3 +23,31 @@ def geocode(place: str) -> tuple[float, float, str]:
 
     hit = results[0]
     return hit["latitude"], hit["longitude"], hit["name"]
+
+@tool
+def get_rainfall(district: str) -> str:
+    """Get the rainfall in the last seven days for a Sri Lankan district in mm."""
+    print (f"  >>> get_rainfall RAN (district={district!r})")
+
+    lat, lon, name = geocode(district)
+    daily = requests.get(
+        FORECAST_URL,
+        params={
+            "latitude": lat,
+            "longitude": lon,
+            "daily": "precipitation_sum",
+            "timezone": TIMEZONE,
+            "past_days":7,
+            "forecast_days":1
+        },
+        timeout=20,
+    ).json()["daily"]
+
+    week= daily["precipitation_sum"][:7]
+    rainy = sum(1 for mm in week if mm >=1.0)
+
+    return f"{name}: {sum(week):.1f} mm over the last 7 days, {rainy} rainy days."
+
+if __name__== "__main__":
+    print(get_rainfall.func("Polonnaruwa"))
+    print(get_rainfall.func("Colombo"))
