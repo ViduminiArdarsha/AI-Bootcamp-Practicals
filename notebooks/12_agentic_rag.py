@@ -69,7 +69,7 @@ def _():
         return format_docs(docs)
 
     agent = create_agent(
-        chat_model(),
+        chat_model(reasoning_effort="none"),
         tools=[search_crop_guide],
         system_prompt=(
             "You are an advisor for Sri Lankan paddy farmers. Look up every figure "
@@ -81,7 +81,7 @@ def _():
     return SEARCHES, agent, print_trace
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     ## 1 · The messy message from lesson 11 — no query writing by you
@@ -103,7 +103,7 @@ def _(SEARCHES, agent):
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     You wrote no query. The agent read the farmer's chat, worked out what to
@@ -126,7 +126,7 @@ def _(SEARCHES, agent):
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     If it searched twice, you just watched it realise — after reading the
@@ -150,7 +150,7 @@ def _(SEARCHES, agent):
     return (offtopic_result,)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     Zero. In lesson 11 your code would have embedded "hi" and queried Pinecone
@@ -167,7 +167,7 @@ def _(offtopic_result, print_trace):
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     ## 5 · The whole session, in one table
